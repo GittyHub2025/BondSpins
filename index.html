@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BondSpin - Resilience Wheel</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            user-select: none;
+        }
+
+        .intro-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            color: white;
+            text-align: center;
+            max-width: 500px;
+            padding: 20px;
+        }
+
+        .intro-logo {
+            font-size: 3rem;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            margin-bottom: 20px;
+        }
+
+        .intro-title {
+            font-size: 1.8rem;
+            font-weight: 600;
+            margin-bottom: 30px;
+            line-height: 1.3;
+        }
+
+        .intro-description {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            margin-bottom: 30px;
+            opacity: 0.95;
+        }
+
+        .how-to-play {
+            background: rgba(255,255,255,0.1);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 40px;
+            backdrop-filter: blur(10px);
+        }
+
+        .how-to-play h3 {
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+            color: #FFD700;
+        }
+
+        .how-to-play p {
+            font-size: 1rem;
+            line-height: 1.5;
+        }
+
+        .start-btn {
+            background: linear-gradient(45deg, #FF6B6B, #4ECDC4);
+            color: white;
+            border: none;
+            padding: 18px 40px;
+            border-radius: 50px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+            transition: transform 0.2s ease;
+        }
+
+        .start-btn:hover {
+            transform: translateY(-3px);
+        }
+
+        .game-screen {
+            display: none;
+            width: 100%;
+            max-width: 600px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            color: white;
+        }
+
+        .logo {
+            font-size: 2.5rem;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            font-weight: 300;
+        }
+
+        .wheel-container {
+            position: relative;
+            width: 320px;
+            height: 320px;
+            margin: 20px auto;
+        }
+
+        .wheel {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            border: 6px solid #fff;
+            transition: transform 0.1s ease-out;
+            cursor: grab;
+        }
+
+        .wheel:active {
+            cursor: grabbing;
+        }
+
+        .wheel-section {
+            position: absolute;
+            width: 50%;
+            height: 50%;
+            transform-origin: 100% 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: white;
+            font-weight: 600;
+            font-size: 0.9rem;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+            padding: 10px;
+            clip-path: polygon(0% 100%, 100% 100%, 50% 0%);
+        }
+
+        .section-1 { background: #FF6B6B; transform: rotate(0deg); }
+        .section-2 { background: #4ECDC4; transform: rotate(60deg); }
+        .section-3 { background: #45B7D1; transform: rotate(120deg); }
+        .section-4 { background: #96CEB4; transform: rotate(180deg); }
+        .section-5 { background: #FFEAA7; transform: rotate(240deg); color: #333; }
+        .section-6 { background: #DDA0DD; transform: rotate(300deg); }
+
+        .wheel-center {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(45deg, #FFD700, #FFA500);
+            border-radius: 50%;
+            border: 3px solid white;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            z-index: 10;
+        }
+
+        .pointer {
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 15px solid transparent;
+            border-right: 15px solid transparent;
+            border-top: 30px solid #FFD700;
+            filter: drop-shadow(0 2px 5px rgba(0,0,0,0.3));
+            z-index: 5;
+        }
+
+        .instructions {
+            text-align: center;
+            color: white;
+            margin: 20px 0;
+            font-size: 1.1rem;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+        }
+
+        .game-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 450px;
+            width: 100%;
+            text-align: left;
+            position: relative;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            animation: modalSlideIn 0.3s ease-out;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        @keyframes modalSlideIn {
+            from { transform: translateY(-50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #666;
+        }
+
+        .game-title {
+            color: #333;
+            font-size: 1.8rem;
+            margin-bottom: 15px;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .game-objective {
+            color: #555;
+            font-size: 1rem;
+            margin-bottom: 20px;
+            font-style: italic;
+            text-align: center;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .game-steps {
+            color: #333;
+        }
+
+        .game-steps h4 {
+            margin-bottom: 15px;
+            color: #444;
+            font-size: 1.1rem;
+        }
+
+        .step {
+            margin-bottom: 12px;
+            padding-left: 25px;
+            position: relative;
+            line-height: 1.5;
+        }
+
+        .step::before {
+            content: counter(step-counter);
+            counter-increment: step-counter;
+            position: absolute;
+            left: 0;
+            top: 0;
+            background: #4ECDC4;
+            color: white;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .game-steps {
+            counter-reset: step-counter;
+        }
+
+        .spin-btn {
+            background: linear-gradient(45deg, #FF6B6B, #4ECDC4);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            transition: transform 0.2s ease;
+        }
+
+        .spin-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .spin-btn:active {
+            transform: translateY(0);
+        }
+
+        .spin-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        @media (max-width: 480px) {
+            .wheel-container {
+                width: 280px;
+                height: 280px;
+            }
+            
+            .intro-logo {
+                font-size: 2.5rem;
+            }
+            
+            .logo {
+                font-size: 2rem;
+            }
+            
+            .modal-content {
+                padding: 20px;
+                margin: 10px;
+            }
+        }
+
+        .celebration {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 999;
+        }
+
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: #FFD700;
+            animation: confetti-fall 3s linear infinite;
+        }
+
+        @keyframes confetti-fall {
+            0% { transform: translateY(-100vh) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(360deg); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+    <div class="intro-screen" id="introScreen">
+        <div class="intro-logo">🎯 BondSpin</div>
+        <div class="intro-title">Building Little Moments of Resilience</div>
+        <div class="intro-description">
+            Welcome to 6 mini-games designed to build resilience in your little ones through sharing moments, challenges, setbacks, and wins together. These activities help children develop emotional strength, confidence, and coping skills while strengthening your bond.
+        </div>
+        <div class="how-to-play">
+            <h3>🎮 How to Play</h3>
+            <p>Simply spin the wheel by swiping it or tapping the spin button. When it stops, you'll discover a fun 5-minute activity to do together. Each game is designed to be played anywhere - no tools needed, just you and your child!</p>
+        </div>
+        <button class="start-btn" id="startBtn">Let's Start Building Resilience! 🚀</button>
+    </div>
+
+    <div class="game-screen" id="gameScreen">
+        <div class="header">
+            <div class="logo">🎯 BondSpin</div>
+            <div class="subtitle">Building Little Moments of Resilience</div>
+        </div>
+
+        <div class="instructions">
+            Swipe or drag the wheel to spin and discover your next adventure!
+        </div>
+
+        <div class="wheel-container">
+            <div class="pointer"></div>
+            <div class="wheel" id="wheel">
+                <div class="wheel-section section-1">
+                    <div>🌟<br>Brave<br>Stories</div>
+                </div>
+                <div class="wheel-section section-2">
+                    <div>🧘<br>Calm<br>Cloud</div>
+                </div>
+                <div class="wheel-section section-3">
+                    <div>💪<br>Power<br>Poses</div>
+                </div>
+                <div class="wheel-section section-4">
+                    <div>❤️<br>Gratitude<br>Hunt</div>
+                </div>
+                <div class="wheel-section section-5">
+                    <div>🎭<br>Emotion<br>Theater</div>
+                </div>
+                <div class="wheel-section section-6">
+                    <div>🏆<br>Challenge<br>Quest</div>
+                </div>
+            </div>
+            <div class="wheel-center"></div>
+        </div>
+
+        <button class="spin-btn" id="spinBtn">🎪 Spin for Fun!</button>
+    </div>
+
+    <div class="game-modal" id="gameModal">
+        <div class="modal-content">
+            <button class="close-btn" id="closeBtn">×</button>
+            <div class="game-title" id="gameTitle"></div>
+            <div class="game-objective" id="gameObjective"></div>
+            <div class="game-steps" id="gameSteps"></div>
+        </div>
+    </div>
+
+    <div class="celebration" id="celebration"></div>
+
+    <script>
+        class ResilienceWheel {
+            constructor() {
+                this.wheel = document.getElementById('wheel');
+                this.spinBtn = document.getElementById('spinBtn');
+                this.modal = document.getElementById('gameModal');
+                this.closeBtn = document.getElementById('closeBtn');
+                this.celebration = document.getElementById('celebration');
+                this.introScreen = document.getElementById('introScreen');
+                this.gameScreen = document.getElementById('gameScreen');
+                this.startBtn = document.getElementById('startBtn');
+                
+                this.currentRotation = 0;
+                this.isSpinning = false;
+                this.isDragging = false;
+                this.lastAngle = 0;
+                this.velocity = 0;
+                this.lastTime = 0;
+                this.friction = 0.98;
+                this.minVelocity = 0.1;
+                
+                this.games = [
+                    {
+                        title: "🌟 Brave Stories",
+                        objective: "Help your child recognize their inner strength by reflecting on moments of courage and resilience.",
+                        steps: [
+                            "Sit comfortably together in a quiet space",
+                            "Take turns sharing a story about a time you were brave (can be big or small)",
+                            "Ask questions like 'How did you feel?' and 'What helped you be brave?'",
+                            "Celebrate each story with a special 'brave pose' together",
+                            "End by saying 'We are both brave!' and give a courage hug"
+                        ]
+                    },
+                    {
+                        title: "🧘 Calm Cloud",
+                        objective: "Teach relaxation techniques and mindfulness to help your child manage stress and anxiety.",
+                        steps: [
+                            "Find a comfortable spot to lie down or sit together",
+                            "Close your eyes and take three deep belly breaths",
+                            "Imagine you're both floating on a soft, fluffy cloud",
+                            "Count slowly from 1 to 10, breathing deeply with each number",
+                            "Share what peaceful place you'd visit on your cloud adventure"
+                        ]
+                    },
+                    {
+                        title: "💪 Power Poses",
+                        objective: "Build confidence and self-esteem through body language and positive self-affirmations.",
+                        steps: [
+                            "Stand up and face each other with big smiles",
+                            "Strike superhero poses: Superman, Wonder Woman, or create your own",
+                            "Hold each pose for 30 seconds while saying 'I am strong!'",
+                            "Try different power poses: hands on hips, arms raised high, chest out",
+                            "End with your signature family power pose and victory cheer"
+                        ]
+                    },
+                    {
+                        title: "❤️ Gratitude Hunt",
+                        objective: "Foster positivity and appreciation by actively noticing good things in your environment.",
+                        steps: [
+                            "Look around your current space together",
+                            "Take turns finding 5 things you're grateful for",
+                            "Explain why each thing makes you happy or thankful",
+                            "Share one thing you love about each other",
+                            "Give a special 'gratitude hug' and say 'Thank you for this moment'"
+                        ]
+                    },
+                    {
+                        title: "🎭 Emotion Theater",
+                        objective: "Develop emotional intelligence by practicing recognizing and expressing different feelings.",
+                        steps: [
+                            "Decide who goes first in your emotion performance",
+                            "Act out emotions using only faces and body language (no words!)",
+                            "Try: happy, sad, excited, worried, proud, surprised",
+                            "Guess each other's emotions and talk about when you might feel that way",
+                            "Practice the 'calm and confident' emotion together as your finale"
+                        ]
+                    },
+                    {
+                        title: "🏆 Challenge Quest",
+                        objective: "Build perseverance and growth mindset by celebrating effort and learning from attempts.",
+                        steps: [
+                            "Look around and create a mini physical challenge with what's available",
+                            "Try: balance on one foot, hop 10 times, or touch 5 different textures",
+                            "Take turns attempting the challenge",
+                            "Celebrate every attempt with high-fives, regardless of outcome",
+                            "Say together: 'We tried our best, and that's what matters!'"
+                        ]
+                    }
+                ];
+                
+                this.setupEventListeners();
+                this.createClickSound();
+                this.animationFrame = null;
+            }
+            
+            createClickSound() {
+                this.audioContext = null;
+                this.lastClickTime = 0;
+                this.clickCooldown = 100; // milliseconds between clicks
+            }
+            
+            initializeAudio() {
+                try {
+                    this.audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                    if (this.audioContext.state === 'suspended') {
+                        this.audioContext.resume();
+                    }
+                } catch (e) {
+                    console.log('Web Audio API not supported');
+                }
+            }
+            
+            playClickSound() {
+                const now = Date.now();
+                if (now - this.lastClickTime < this.clickCooldown) return;
+                this.lastClickTime = now;
+                
+                if (!this.audioContext) {
+                    this.initializeAudio();
+                }
+                
+                if (!this.audioContext) return;
+                
+                try {
+                    // Create ASMR-style click sound
+                    const oscillator = this.audioContext.createOscillator();
+                    const gainNode = this.audioContext.createGain();
+                    const filterNode = this.audioContext.createBiquadFilter();
+                    
+                    oscillator.connect(filterNode);
+                    filterNode.connect(gainNode);
+                    gainNode.connect(this.audioContext.destination);
+                    
+                    // ASMR click characteristics
+                    oscillator.type = 'square';
+                    oscillator.frequency.setValueAtTime(2000, this.audioContext.currentTime);
+                    oscillator.frequency.exponentialRampToValueAtTime(100, this.audioContext.currentTime + 0.05);
+                    
+                    filterNode.type = 'highpass';
+                    filterNode.frequency.setValueAtTime(800, this.audioContext.currentTime);
+                    filterNode.Q.setValueAtTime(2, this.audioContext.currentTime);
+                    
+                    gainNode.gain.setValueAtTime(0, this.audioContext.currentTime);
+                    gainNode.gain.linearRampToValueAtTime(0.3, this.audioContext.currentTime + 0.005);
+                    gainNode.gain.exponentialRampToValueAtTime(0.001, this.audioContext.currentTime + 0.05);
+                    
+                    oscillator.start(this.audioContext.currentTime);
+                    oscillator.stop(this.audioContext.currentTime + 0.05);
+                } catch (e) {
+                    console.log('Audio playback failed');
+                }
+            }
+            
+            setupEventListeners() {
+                this.startBtn.addEventListener('click', this.showGameScreen.bind(this));
+                
+                // Touch events for mobile
+                this.wheel.addEventListener('touchstart', this.handleStart.bind(this), { passive: false });
+                this.wheel.addEventListener('touchmove', this.handleMove.bind(this), { passive: false });
+                this.wheel.addEventListener('touchend', this.handleEnd.bind(this));
+                
+                // Mouse events for desktop
+                this.wheel.addEventListener('mousedown', this.handleStart.bind(this));
+                this.wheel.addEventListener('mousemove', this.handleMove.bind(this));
+                this.wheel.addEventListener('mouseup', this.handleEnd.bind(this));
+                this.wheel.addEventListener('mouseleave', this.handleEnd.bind(this));
+                
+                this.spinBtn.addEventListener('click', this.randomSpin.bind(this));
+                this.closeBtn.addEventListener('click', this.closeModal.bind(this));
+                this.modal.addEventListener('click', (e) => {
+                    if (e.target === this.modal) this.closeModal();
+                });
+            }
+
+            showGameScreen() {
+                this.introScreen.style.display = 'none';
+                this.gameScreen.style.display = 'block';
+            }
+            
+            getEventPos(e) {
+                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+                return { x: clientX, y: clientY };
+            }
+            
+            handleStart(e) {
+                if (this.isSpinning) return;
+                e.preventDefault();
+                
+                this.isDragging = true;
+                const pos = this.getEventPos(e);
+                this.lastAngle = this.getAngle(pos);
+                this.lastTime = Date.now();
+                this.velocity = 0;
+                
+                // Initialize audio on first user interaction
+                if (!this.audioContext) {
+                    this.initializeAudio();
+                }
+            }
+            
+            handleMove(e) {
+                if (!this.isDragging || this.isSpinning) return;
+                e.preventDefault();
+                
+                const pos = this.getEventPos(e);
+                const angle = this.getAngle(pos);
+                const deltaAngle = angle - this.lastAngle;
+                const currentTime = Date.now();
+                const deltaTime = currentTime - this.lastTime;
+                
+                let normalizedDelta = deltaAngle;
+                if (normalizedDelta > 180) normalizedDelta -= 360;
+                if (normalizedDelta < -180) normalizedDelta += 360;
+                
+                this.currentRotation += normalizedDelta;
+                this.wheel.style.transform = `rotate(${this.currentRotation}deg)`;
+                
+                if (deltaTime > 0) {
+                    this.velocity = normalizedDelta / deltaTime * 16.67;
+                }
+                
+                this.lastAngle = angle;
+                this.lastTime = currentTime;
+            }
+            
+            handleEnd(e) {
+                if (!this.isDragging) return;
+                
+                this.isDragging = false;
+                
+                if (Math.abs(this.velocity) > this.minVelocity) {
+                    this.startPhysicsAnimation();
+                }
+            }
+            
+            getAngle(pos) {
+                const rect = this.wheel.getBoundingClientRect();
+                const centerX = rect.left + rect.width / 2;
+                const centerY = rect.top + rect.height / 2;
+                const deltaX = pos.x - centerX;
+                const deltaY = pos.y - centerY;
+                return Math.atan2(deltaY, deltaX) * 180 / Math.PI;
+            }
+            
+            startPhysicsAnimation() {
+                this.isSpinning = true;
+                this.spinBtn.disabled = true;
+                
+                let lastClickAngle = Math.floor(this.currentRotation / 60) * 60;
+                
+                const animate = () => {
+                    this.velocity *= this.friction;
+                    this.currentRotation += this.velocity;
+                    
+                    const currentClickAngle = Math.floor(this.currentRotation / 60) * 60;
+                    if (currentClickAngle !== lastClickAngle && Math.abs(this.velocity) > 0.5) {
+                        this.playClickSound();
+                        lastClickAngle = currentClickAngle;
+                    }
+                    
+                    this.wheel.style.transform = `rotate(${this.currentRotation}deg)`;
+                    
+                    if (Math.abs(this.velocity) > this.minVelocity) {
+                        this.animationFrame = requestAnimationFrame(animate);
+                    } else {
+                        this.stopSpinning();
+                    }
+                };
+                
+                animate();
+            }
+            
+            randomSpin() {
+                if (this.isSpinning) return;
+                
+                const randomSpins = 720 + Math.random() * 1080;
+                this.velocity = randomSpins / 60;
+                this.startPhysicsAnimation();
+            }
+            
+            stopSpinning() {
+                this.isSpinning = false;
+                this.spinBtn.disabled = false;
+                
+                if (this.animationFrame) {
+                    cancelAnimationFrame(this.animationFrame);
+                }
+                
+                // Fix the calculation to match the arrow pointing down
+                // Arrow points down (at top), so we need to calculate which section is at the top
+                const normalizedRotation = ((this.currentRotation % 360) + 360) % 360;
+                // Since sections start at 0 degrees and go clockwise, and arrow points down
+                const sectionIndex = Math.floor(normalizedRotation / 60) % 6;
+                
+                setTimeout(() => {
+                    this.showGame(sectionIndex);
+                    this.createCelebration();
+                }, 500);
+            }
+            
+            showGame(index) {
+                const game = this.games[index];
+                document.getElementById('gameTitle').textContent = game.title;
+                document.getElementById('gameObjective').textContent = game.objective;
+                
+                const stepsContainer = document.getElementById('gameSteps');
+                stepsContainer.innerHTML = '<h4>How to Play:</h4>';
+                
+                game.steps.forEach(step => {
+                    const stepDiv = document.createElement('div');
+                    stepDiv.className = 'step';
+                    stepDiv.textContent = step;
+                    stepsContainer.appendChild(stepDiv);
+                });
+                
+                this.modal.style.display = 'flex';
+            }
+            
+            closeModal() {
+                this.modal.style.display = 'none';
+            }
+            
+            createCelebration() {
+                this.celebration.innerHTML = '';
+                
+                for (let i = 0; i < 30; i++) {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    confetti.style.left = Math.random() * 100 + '%';
+                    confetti.style.background = ['#FFD700', '#FF6B6B', '#4ECDC4', '#45B7D1', '#96CEB4', '#DDA0DD'][Math.floor(Math.random() * 6)];
+                    confetti.style.animationDelay = Math.random() * 2 + 's';
+                    confetti.style.animationDuration = (2 + Math.random() * 2) + 's';
+                    this.celebration.appendChild(confetti);
+                }
+                
+                setTimeout(() => {
+                    this.celebration.innerHTML = '';
+                }, 5000);
+            }
+        }
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            new ResilienceWheel();
+        });
+        
+        document.addEventListener('touchmove', (e) => {
+            if (e.target.closest('.wheel')) {
+                e.preventDefault();
+            }
+        }, { passive: false });
+    </script>
+</body>
+</html>
